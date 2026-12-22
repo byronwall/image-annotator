@@ -1,7 +1,17 @@
 import { createMagicLink, upsertUserByEmail } from "./store";
 
-const isSafeNextPath = (value: string | undefined) =>
-  value && value.startsWith("/") && !value.startsWith("//") ? value : undefined;
+const ORIGIN = "http://localhost";
+
+/**
+ * A path on this site, or undefined. The URL parser decides, because browsers
+ * read more than "//host" as another site: a backslash or a tab works too.
+ */
+export const isSafeNextPath = (value: string | undefined) =>
+  value?.startsWith("/") &&
+  URL.canParse(value, ORIGIN) &&
+  new URL(value, ORIGIN).origin === ORIGIN
+    ? value
+    : undefined;
 
 export const createSignInLink = async (input: {
   email: string;
