@@ -1,9 +1,7 @@
 import type { APIEvent } from "@solidjs/start/server";
+import { isSafeNextPath } from "~/lib/account/magic-link";
 import { createUserSessionCookie } from "~/lib/account/session";
 import { consumeMagicLinkToken } from "~/lib/account/store";
-
-const isSafeNextPath = (value: string | undefined) =>
-  value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
 
 export async function GET(event: APIEvent) {
   try {
@@ -15,7 +13,7 @@ export async function GET(event: APIEvent) {
       status: 302,
       headers: {
         "set-cookie": await createUserSessionCookie(user.id),
-        location: isSafeNextPath(nextPath),
+        location: isSafeNextPath(nextPath) ?? "/",
       },
     });
   } catch (error) {

@@ -18,7 +18,13 @@ export const parseCookies = (cookieHeader: string | null) => {
   for (const part of cookieHeader?.split(";") ?? []) {
     const [name, ...valueParts] = part.trim().split("=");
     if (!name) continue;
-    cookies.set(name, decodeURIComponent(valueParts.join("=")));
+    const value = valueParts.join("=");
+    try {
+      cookies.set(name, decodeURIComponent(value));
+    } catch {
+      // Another app on this host can set a cookie that is not URI-encoded.
+      cookies.set(name, value);
+    }
   }
   return cookies;
 };

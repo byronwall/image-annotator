@@ -102,7 +102,12 @@ export const sendMagicLinkEmail = async (
       relatedUserId: input.userId,
       relatedMagicLinkId: input.magicLinkId,
     });
-    return { delivery: "console", devUrl: input.url };
+    // The caller sends devUrl to the browser, so it is set only in a dev build.
+    // A production build keeps the link in the server log.
+    return {
+      delivery: "console",
+      devUrl: import.meta.env.DEV ? input.url : undefined,
+    };
   }
 
   const apiKey = process.env.RESEND_API_KEY;
